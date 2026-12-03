@@ -68,6 +68,7 @@ color_names = [
 psa_names = [
     "PSA",
     "SSO",
+    "RSO",
     "Specular_Masks"
 ]
 
@@ -478,6 +479,7 @@ class ImportFolderOperator(Operator):
                             "ASM",
                             "PSA", 
                             "Specular_Masks",
+                            "RSO",
                             "ETT"
                         ]
 
@@ -627,16 +629,16 @@ class ImportFolderOperator(Operator):
                                     multiply_ao_node.location = (-350, 500)
 
                                     pbr_seperate_node = material.node_tree.nodes.new("ShaderNodeSeparateColor")
-                                    pbr_seperate_node.location = (-750, 100)
+                                    pbr_seperate_node.location = (-800, 100)
 
                                     smoothness_subtract_node = material.node_tree.nodes.new("ShaderNodeMath")
                                     smoothness_subtract_node.operation = "SUBTRACT"
                                     smoothness_subtract_node.inputs[0].default_value = 1.0
-                                    smoothness_subtract_node.location = (-550, 100)
+                                    smoothness_subtract_node.location = (-600, 100)
 
                                     smoothness_multiply_node = material.node_tree.nodes.new("ShaderNodeMath")
                                     smoothness_multiply_node.operation = "MULTIPLY"
-                                    smoothness_multiply_node.location = (-350, 100)
+                                    smoothness_multiply_node.location = (-400, 100)
 
                                     normal_multiply_vector_node = material.node_tree.nodes.new("ShaderNodeVectorMath")
                                     normal_multiply_vector_node.operation = "MULTIPLY"
@@ -713,8 +715,7 @@ class ImportFolderOperator(Operator):
                                         pbr_texture_node.image.colorspace_settings.name = "Non-Color"
 
                                         material.node_tree.links.new(pbr_texture_node.outputs["Color"], pbr_seperate_node.inputs["Color"])
-                                        # the ao (ambient occlusion) in psa textures makes the material black, so it's just removed for now
-                                        #material.node_tree.links.new(pbr_seperate_node.outputs["Blue"], multiply_ao_node.inputs[7])
+                                        material.node_tree.links.new(pbr_seperate_node.outputs["Blue"], tint_multiply_node.inputs["Factor"])
                                         material.node_tree.links.new(pbr_seperate_node.outputs["Green"], smoothness_subtract_node.inputs[1])
                                         material.node_tree.links.new(smoothness_subtract_node.outputs["Value"], smoothness_multiply_node.inputs[0])
                                         material.node_tree.links.new(smoothness_subtract_node.outputs["Value"], smoothness_multiply_node.inputs[1])
